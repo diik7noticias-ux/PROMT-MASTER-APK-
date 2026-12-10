@@ -1,0 +1,4 @@
+project_id = "konexao-prompt-builder"
+
+[functions.generate-custom-prompt]
+verify_jwt = true
