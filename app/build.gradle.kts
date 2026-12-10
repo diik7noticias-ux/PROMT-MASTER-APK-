@@ -1,27 +1,26 @@
+
 plugins {
-  alias(libs.plugins.android.application)
-  alias(libs.plugins.kotlin.android)
-  alias(libs.plugins.kotlin.compose)
-  alias(libs.plugins.google.devtools.ksp)
-  alias(libs.plugins.secrets)
-  alias(libs.plugins.kotlin.serialization)
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.devtools.ksp")
 }
 
 android {
-  namespace = "com.konexao.promptbuilder"
-  compileSdk = 34
+    namespace = "com.aistudio.konexaopromptbuilder.xynk"
+    compileSdk = 34
 
-  defaultConfig {
-    applicationId = "com.aistudio.konexaopromptbuilder.xynk"
-    minSdk = 26
-    targetSdk = 34
-    versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
-    versionName = "1.0.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
+    defaultConfig {
+        applicationId = "com.aistudio.konexaopromptbuilder.xynk"
+        minSdk = 26
+        targetSdk = 34
+        // Usa o número de execução do GitHub como versionCode
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        versionName = "1.0.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
 
-    testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-  }
-
-  signingConfigs {
+    signingConfigs {
         create("release") {
             val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/release.keystore"
             storeFile = file(keystorePath)
@@ -29,85 +28,81 @@ android {
             keyAlias = "upload"
             keyPassword = System.getenv("KEY_PASSWORD")
         }
+        create("debugConfig") {
+            storeFile = file("${rootDir}/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
 
-    create("debugConfig") {
-      storeFile = file("${rootDir}
-        
-
-  buildTypes {
-    release {
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("release")
-      isMinifyEnabled = false
-      proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            
+        }
+        debug {
+            signingConfig = signingConfigs.getByName("debugConfig")
+        }
     }
-    debug {
-      signingConfig = signingConfigs.getByName("debugConfig")
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
-  }
 
-  compileOptions {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
-  }
-
-  buildFeatures {
-    compose = true
-    buildConfig = true
-  }
-
-  packaging {
-    resources {
-      excludes += "/META-INF/{AL2.0,LGPL2.1}"
+    kotlinOptions {
+        jvmTarget = "17"
     }
-  }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
 }
 
 kotlin {
-  compilerOptions {
-    jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-    freeCompilerArgs.addAll(
-      "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
-      "-opt-in=androidx.compose.foundation.ExperimentalFoundationApi",
-      "-opt-in=androidx.compose.foundation.layout.ExperimentalLayoutApi"
-    )
-  }
-}
-
-secrets {
-  propertiesFileName = ".env"
-  defaultPropertiesFileName = ".env.example"
-  ignoreList.add("SUPABASE_SERVICE_ROLE_KEY")
-  ignoreList.add("GEMINI_API_KEY")
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
 }
 
 dependencies {
-  implementation(libs.androidx.core.ktx)
-  implementation(libs.androidx.lifecycle.runtime.ktx)
-  implementation(libs.androidx.lifecycle.viewmodel.compose)
-  implementation(libs.androidx.lifecycle.runtime.compose)
-  implementation(libs.androidx.activity.compose)
-  implementation(platform(libs.androidx.compose.bom))
-  implementation(libs.androidx.compose.ui)
-  implementation(libs.androidx.compose.ui.graphics)
-  implementation(libs.androidx.compose.ui.tooling.preview)
-  implementation(libs.androidx.compose.material3)
-  implementation(libs.androidx.compose.material.icons.core)
-  implementation(libs.androidx.compose.material.icons.extended)
-  implementation(libs.androidx.navigation.compose)
-  implementation(libs.androidx.datastore.preferences)
-  implementation(libs.kotlinx.coroutines.android)
-  implementation(libs.kotlinx.coroutines.core)
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation(platform("androidx.compose:compose-bom:2024.09.00"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-core")
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.navigation:navigation-compose:2.7.7")
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
 
-  implementation("io.github.jan-tennert.supabase:gotrue-kt:2.6.0")
-  implementation("io.github.jan-tennert.supabase:postgrest-kt:2.6.0")
-  implementation("io.ktor:ktor-client-okhttp:2.3.12")
-  implementation("io.ktor:ktor-client-content-negotiation:2.3.12")
-  implementation("io.ktor:ktor-serialization-kotlinx-json:2.3.12")
-  implementation("com.squareup.moshi:moshi-kotlin:1.15.1")
-  implementation("com.squareup.moshi:moshi-kotlin-codegen:1.15.1")
-  ksp("com.squareup.moshi:moshi-kotlin-codegen:1.15.1")
+    // Supabase & Network
+    implementation("io.github.jan-tennert.supabase:gotrue-kt:2.6.0")
+    implementation("io.github.jan-tennert.supabase:postgrest-kt:2.6.0")
+    implementation("io.ktor:ktor-client-okhttp:2.3.12")
+    implementation("io.ktor:ktor-client-content-negotiation:2.3.12")
+    implementation("io.ktor:ktor-serialization-kotlinx-json:2.3.12")
 
-  debugImplementation(libs.androidx.compose.ui.tooling)
-  debugImplementation("androidx.compose.ui:ui-test-manifest")
+    // Moshi
+    implementation("com.squareup.moshi:moshi-kotlin:1.15.1")
+    implementation("com.squareup.moshi:moshi-kotlin-codegen:1.15.1")
+    ksp("com.squareup.moshi:moshi-kotlin-codegen:1.15.1")
+
+    debugImplementation("androidx.compose.ui:ui-tooling")
 }
