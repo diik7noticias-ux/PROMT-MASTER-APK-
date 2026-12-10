@@ -8,11 +8,11 @@ plugins {
 }
 
 android {
-    namespace = "com.aistudio.konexaopromptbuilder.xynk"
+    namespace = "com.konexao.promptbuilder"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.aistudio.konexaopromptbuilder.xynk"
+        applicationId = "com.konexao.promptbuilder"
         minSdk = 26
         targetSdk = 34
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
@@ -62,7 +62,8 @@ kotlin {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         freeCompilerArgs.addAll(
             "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
-            "-opt-in=androidx.compose.foundation.ExperimentalFoundationApi"
+            "-opt-in=androidx.compose.foundation.ExperimentalFoundationApi",
+            "-opt-in=androidx.compose.foundation.layout.ExperimentalLayoutApi"
         )
     }
 }
